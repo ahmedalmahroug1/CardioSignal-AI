@@ -1,42 +1,19 @@
-# مراجعة مشاريع ضغط الدم مفتوحة المصدر
+# Historical open-source BP review
 
-تاريخ المراجعة: 4 ديسمبر 2026
+Review date: December 4, 2026. These are historical findings, not a new benchmark.
 
-## الخلاصة
+The [cuffless-bp-pulsedb](https://github.com/yiheng870106/cuffless-bp-pulsedb) project uses ECG and PPG and compares CNN, GRU and Transformer models. Its code was listed under MIT. The authors reported Transformer MAE of 10.62/7.26 mmHg with calibration and 13.36/8.68 mmHg without calibration. These results were not reproduced on our device.
 
-لم أدمج نموذجًا خارجيًا في الجهاز؛ لأن المشروع الأقرب لمدخلاته لا يعرض نتيجة منشورة أفضل بوضوح، ولا تتوفر لدينا ملفات PulseDB اللازمة لإعادة تدريبه على تقسيم عادل. استبداله الآن قد يعطي انطباعًا بتحسن من دون دليل على بيانات الجهاز.
+| Historical source | SBP MAE | DBP MAE |
+| --- | ---: | ---: |
+| Local model, uncalibrated | 17.31 | 9.34 |
+| Local model, one simulated cuff reference | 9.52 | 4.44 |
+| Published Transformer, calibrated | 10.62 | 7.26 |
+| Published Transformer, uncalibrated | 13.36 | 8.68 |
+| BP-wireless paper | 4.02 ± 0.21 | 1.79 ± 0.05 |
 
-أفضل نقطة بداية مفتوحة وقابلة لإعادة الاستخدام هي [cuffless-bp-pulsedb](https://github.com/yiheng870106/cuffless-bp-pulsedb): شيفرته بترخيص MIT، ويستخدم ECG وPPG، ويقارن عدة معماريات منها CNN وGRU وTransformer. يذكر مستودعه أن نتائج أفضل Transformer هي MAE قدره 10.62 mmHg للانقباضي و7.26 mmHg للانبساطي في إعداد المعايرة، و13.36 و8.68 mmHg دون معايرة. هذه نتائج أصحاب المشروع المنشورة وليست نتيجة أعدنا إنتاجها على جهازنا. ملفات PulseDB الخام والمعالجة غير مرفقة بالمستودع.
+The protocols differ. The historical local file split used Part_1 and Part_3 for training, Part_4 for validation and Part_2 for testing. Reliable subject IDs were unavailable. The first test window was used as a simulated reference and excluded from scoring. The result cannot establish patient independence or clinical accuracy.
 
-## مقارنة النتائج المتاحة
+[BP-wireless](https://github.com/SYMBIOX-Lab/BP-wireless) used chest ECG, ear PPG and an IMU, with unclear code licensing at review time. [PulseForge](https://github.com/nemke82/pulseforge) described Galaxy Watch ECG/PPG and three cuff references without an independent numerical accuracy evaluation on its project page.
 
-| النظام أو المصدر | المدخلات | الانقباضي SBP MAE | الانبساطي DBP MAE | ملاءمته لجهازنا |
-|---|---|---:|---:|---|
-| نموذج المشروع المحفوظ، دون معايرة | ECG + PPG | 17.31 mmHg | 9.34 mmHg | موجود محليًا، لكن الاختبار محدود |
-| نموذج المشروع المحفوظ، مع مرجع كُفّة محاكى واحد | ECG + PPG | 9.52 mmHg | 4.44 mmHg | أفضل أرقام التقرير المحلي، لكنها لا تثبت التعميم |
-| Transformer في cuffless-bp-pulsedb، معاير | ECG + PPG | 10.62 mmHg | 7.26 mmHg | أقرب مشروع قابل للتدريب، لكن نتيجته المنشورة لا تثبت تحسنًا على تقريرنا |
-| Transformer في cuffless-bp-pulsedb، بلا معايرة | ECG + PPG | 13.36 mmHg | 8.68 mmHg | مرجع بحثي للتجربة |
-| BP-wireless، نتيجة الورقة | ECG صدري + PPG أذني + IMU سداسي المحاور | 4.02 ± 0.21 mmHg | 1.79 ± 0.05 mmHg | لا يطابق حساس المعصم لدينا، وترخيص الشيفرة غير واضح؛ لا أنصح بنقله كما هو |
-
-المقارنة بين الصفوف ليست اختبارًا موحدًا: قواعد البيانات، الأشخاص، المعايرة وطريقة التقسيم تختلف. لذلك لا تعني الأرقام أن أحد النظامين سيتفوق حتمًا على الآخر عند توصيله بالجهاز.
-
-## ما الذي يجعل تقريرنا المحلي غير حاسم؟
-
-- جرى تقسيم البيانات حسب ملفات المصدر: التدريب من Part_1 وPart_3، والتحقق من Part_4، والاختبار من Part_2 فقط.
-- الملفات لا توفر معرفات موثوقة للأشخاص؛ لذلك لا نستطيع ضمان أن الأشخاص في الاختبار غير موجودين في التدريب.
-- نتيجة «معايرة مرجع واحد» تستعمل أول نافذة اختبار كقراءة مرجعية شبيهة بقراءة الكُفّة، ثم تستبعد هذه النافذة من حساب الخطأ. لا تنطبق النتيجة إذا لم تُدخل قراءة كُفّة حقيقية.
-- نتيجة الانقباضي مع المعايرة ما زالت MAE = 9.52 mmHg؛ لا يصح وصفها بأنها دقة طبية عالية أو تحويلها إلى نسبة نجاح مئوية.
-
-## خيارات أخرى راجعتها
-
-- [BP-wireless](https://github.com/SYMBIOX-Lab/BP-wireless) يذكر أرقامًا قوية جدًا في ورقة بحثية، لكن إعداد الورقة يستخدم PPG من الأذن وECG من الصدر وIMU سداسي المحاور، وليس نفس مواضع حساسات سوارنا. كما لم يظهر ترخيص مفتوح واضح للشيفرة في المستودع الذي راجعته؛ لذا لا أعتبره خيار دمج مباشرًا.
-- [PulseForge](https://github.com/nemke82/pulseforge) يستهدف ساعة Galaxy Watch ويستخدم ECG وPPG ومعايرة شخصية بثلاث قراءات كُفّة. يصلح كمرجع لفكرة المعايرة والتكامل مع ساعة، لكن صفحة المشروع لا تعرض تقييمًا رقميًا مستقلًا لدقة الضغط؛ لا يمكن اعتباره نموذجًا عالي الدقة بناءً على الوصف وحده.
-
-## القرار والخطوة التالية
-
-1. الاحتفاظ بالنموذج الحالي مؤقتًا كنقطة مقارنة، وعدم الادعاء بأنه موثوق طبيًا اعتمادًا على التقرير الحالي.
-2. إعادة تجربة Transformer من cuffless-bp-pulsedb بعد توفير بيانات PulseDB أو بيانات مرجعية من الجهاز، وبفصل كامل حسب الأشخاص.
-3. اختبار مخرجات SBP وDBP على قراءات كُفّة متزامنة من نفس الجهاز؛ الإبلاغ عن MAE والانحياز والانحراف، لا «دقة %» فقط.
-4. الإبقاء على ECG وPPG معًا في التجربة. جهازنا لديه قناتا ECG، أما المرشح المنشور فيتعامل مع ECG وPPG؛ لذلك يجب تكييف مدخل ECG لقناتينا والتحقق منه، لا افتراض أن المعمارية تعمل بلا تعديل.
-
-الدقة المذكورة في مستودع برمجي أو ورقة بحثية لا تعادل تحقق الجهاز على أشخاص ومواضع حساسات مختلفة. تؤكد جمعية القلب الأمريكية أن أجهزة الضغط غير المعتمدة على الكُفّة تحتاج بروتوكولات تحقق خاصة، وأن الأجهزة المتاحة لم تثبت بعد دقة وموثوقية كافيتين للاستخدام التشخيصي العام. انظر [بيان AHA العلمي](https://pmc.ncbi.nlm.nih.gov/articles/PMC13335599/) و[مسودة إرشادات FDA لأجهزة الضغط بلا كُفّة](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cuffless-non-invasive-blood-pressure-measuring-devices-clinical-performance-testing-and-evaluation).
+The proposed next step was a subject-disjoint Transformer comparison on PulseDB or synchronized device data, reporting MAE, bias and standard deviation. See the [AHA statement](https://pmc.ncbi.nlm.nih.gov/articles/PMC13335599/) and [FDA draft guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cuffless-non-invasive-blood-pressure-measuring-devices-clinical-performance-testing-and-evaluation).
