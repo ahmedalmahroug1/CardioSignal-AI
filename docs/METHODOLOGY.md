@@ -1,94 +1,35 @@
-# المنهجية التجريبية
+# Experimental methodology
 
-## 1. التدريب والتقييم القلبي
+## ECG development and evaluation
 
-MIT-BIH يحتوي 48 تسجيلًا من 47 شخصًا، ويتيح ECG بقناتين وعلامات
-مراجعة من الخبراء. تم تثبيت تقسيم السجلات قبل التدريب. السجلان 201
-و202 يعودان لشخص واحد ويوضعان معًا في التدريب.
+MIT-BIH contains 48 recordings from 47 people. Records 201 and 202 belong to the same person and were assigned together to training. The historical split used 33 training, eight validation and seven historical test records. The five-record historical subset is part of the seven. V3 also used 65 SVDB training and 13 validation records. INCART contains 75 recordings from 32 people. NSTDB noise is derived from MIT-BIH and is not an independent patient cohort.
 
-| المجموعة | السجلات |
-|---|---|
-| MIT-BIH تدريب | 33 سجلًا، ما عدا مجموعتي التحقق والاختبار |
-| MIT-BIH تحقق | 104، 106، 118، 203، 208، 209، 232، 234 |
-| MIT-BIH اختبار تاريخي | 103، 119، 217، 220، 222، 223، 230 |
-| MIT-BIH خمس تسجيلات تاريخية | 103، 217، 220، 223، 230 (جزء من السبعة) |
-| SVDB في V3 | 65 تدريبًا و13 تحققًا، ولا يسمى اختبارًا أعمى في V3 |
-| INCART | كامل 75 تسجيلًا من 32 مريضًا، اختبار V3 مستقل، II وV1 |
-| NSTDB | 12 تسجيل تشويش مشتقة من MIT-BIH؛ إجهاد وليس مرضى مستقلين جدد |
+The V3 development set contained 131,178 beats from 98 records and 21 validation records. Record splits and detector selection were fixed before evaluation. Expert annotations provide training targets and evaluation references. They do not supply peak locations to runtime inference. Sampling at 125 Hz was simulated by resampling public recordings.
 
-تمت محاكاة معدل الجهاز 125 Hz بإعادة أخذ عينات قواعد ECG، ثم
-إعادتها لمعدل 360 Hz داخل المعالجة. هذه محاكاة رقمية وليست تسجيلًا
-من أقطاب المشروع. في V3 اختير نوع الكاشف من بيانات التحقق فقط.
-التدريب شمل 131,178 نبضة من 98 سجلًا، التحقق 21 سجلًا. لكل نبضة
-يقع قرار التصنيف بعد كشف موقع R؛ تستخدم علامات الأخصائيين في
-تحديد هدف تدريب ومطابقة تقييم، ولا يمرر موقع العلامة أو نوعها إلى
-المصنف وقت التشغيل. في V3 أزيلت علامة الرفرفة ! لأنها ليست نبضة
-QRS، واستبعدت Q/? غير المعروفة، وعولجت نبضات الناظمة كنوع مستقل.
+## Metrics
 
-### التعريفات
+- Match automatic peaks to reference beats one-to-one within 100 ms in the historical evaluation.
+- Strict accuracy counts missed references and extra detections as errors.
+- Abnormal sensitivity includes missed abnormal beats in the denominator.
+- Positive predictive value includes extra abnormal detections as false positives.
+- Macro F1 averages the two class F1 scores. Matched-only type accuracy is a separate measure.
 
-- المطابقة بين القمم الآلية والمرجع واحد إلى واحد ضمن 100 ms.
-- الدقة الصارمة الثنائية = (TP + TN) / (عدد النبضات المرجعية المعروفة
-  + عدد الاكتشافات الإضافية). النبضات الفائتة والإضافية أخطاء.
-- حساسية غير الطبيعي = TP / (TP + FN + النبضات غير الطبيعية الفائتة).
-- الدقة الإيجابية PPV = TP / (TP + FP + الاكتشافات الإضافية المصنفة غير طبيعية).
-- حساسية QRS = النبضات المتطابقة / المراجع، ودقته الإيجابية =
-  المتطابق / الاكتشافات. هذا ليس تصنيف المرض.
-- Macro F1 متوسط F1 للفئتين في القياس الصارم. طرق أخرى في التقارير
-  التاريخية قد تعالج الاكتشافات الإضافية بصورة مختلفة؛ لا تخلطها.
-- مصفوفة الأنواع في V3 محدودة للنبضات التي طابقت مرجعًا؛ لا تقارن
-  دقتها مباشرة بالدقة الثنائية الشاملة.
+Historical streaming replay sends one-second chunks through the same receiver. Future context is only available after it arrives. Report decision latency separately from CPU processing time. The historical INCART streaming sample used the first 300 seconds of I01, I18, I38 and I57.
 
-## 2. التقييم الآني
+V5.5 evaluates PVC per beat and AF and rate in 30-second windows. Its 98 beat-training records are separate from the listed evaluation record IDs. MIT8 was used for threshold tuning and SVDB validation was previously used. AF training used 17 AFDB and 33 MIT training records; eight AFDB records were held out by record ID. The pooled EVAL includes reused historical datasets. Record separation alone does not prove patient separation across databases or eliminate overfitting.
 
-إعادة تشغيل التسجيلات في دفعات ثانية واحدة عبر المسار نفسه المستقبِل
-لحزم الجهاز. لا تمرر النافذة المستقبلية إلى المصنف قبل وصولها.
-تُحسب النبضات التي لم يصدر قرارها عند أطراف الجلسة ضمن الأخطاء.
-مدة القرار = وقت العينة التي بلغها المخزن عند إخراج القرار ناقص
-وقت النبضة؛ ليست فقط زمن عملية predict. اختبار زمن المعالجة على
-الحاسوب وليس متحكمًا حقيقيًا. اختبار INCART المتدفق عينة محددة
-من أربعة مرضى (I01، I18، I38، I57)، أول 300 ثانية لكل منهم.
+## Blood pressure
 
-## 3. تدريب ضغط الدم
+V2 used UCI cuffless BP data split by source file where reliable person IDs were unavailable. Person-level independence cannot be established for that historical test.
 
-V2 الأصلي يستخدم بيانات UCI Cuff-Less Blood Pressure Estimation.
-التقسيم حسب ملف الأجزاء فقط عندما لا يتوفر معرّف شخص، لذلك لا
-ندعي استقلال الأشخاص في ذلك الاختبار القديم.
+V3/V4 used PulseDB VitalDB ECG, PPG and reference ABP. CalBased development separated 1,035 training and 258 validation people. V4 selected 20,679 windows, of which 19,600 were usable. Reference ABP is a training target and is not an uncalibrated inference input.
 
-V3/V4 يستخدمان أجزاء PulseDB VitalDB الإضافية التي تحتوي ECG
-وPPG المتزامنين وABP مرجعيًا. مجموعة CalBased استخدمت للتطوير فقط
-مع فصل 1,035 شخص تدريب و258 شخص تحقق. V4 اختار 20,679 نافذة
-وحصل على 19,600 نافذة قابلة للاستخدام. SBP/DBP المنشوران هدفان
-للتعلم؛ لا تستخدم موجة ABP أو قيم الضغط هدفًا ضمن مدخلات الوضع غير
-المعاير. لا يدخل ABP إلى خصائص النموذج في التشغيل.
+The CalFree subset contains 57,600 segments from 144 people. Ten fixed random segments per person yielded 1,440 selected windows and 1,365 common usable windows. The documented development and AAMI cohorts were identity-disjoint. The frozen models were not selected using CalFree labels.
 
-الاختبار المستقل VitalDB CalFree: 57,600 مقطع في الملف المنشور،
-144 شخصًا. أخذت 10 مقاطع عشوائية ثابتة لكل شخص (1,440 نافذة)،
-1,365 نافذة مشتركة صالحة لكل النماذج. لا يوجد تداخل هوية مع
-التطوير أو مجموعة AAMI التاريخية. النماذج والأوزان مثبتة قبل
-الاختبار. لم تستخدم تسميات الاختبار لاختيار المزج.
+Calibration experiments use published reference targets as simulated cuff readings and exclude reference windows from scoring. One, three and five references were compared on 645 common evaluation windows. Segment order does not establish clinical elapsed time.
 
-الاختبار المعاير يحاكي قراءة ضغط مرجعية واحدة أو أكثر قبل التنبؤ
-باستعمال أهداف ABP المنشورة، ويستبعد نوافذ المرجع من حساب الخطأ.
-المقارنة بين 1 و3 و5 مراجع على 645 نافذة تقييم متطابقة. ترتيب
-PulseDB لا يثبت مرور زمن سريري؛ لا تدعي أنه معايرة كفة فعلية.
+Report MAE, RMSE, bias, standard deviation and the fraction within 5, 10 and 15 mmHg. MAE is not a percentage accuracy.
 
-الخطأ MAE = متوسط القيمة المطلقة للفرق بين الضغط المتوقع والمرجعي
-بوحدة mmHg؛ الأقل أفضل. تقارير JSON تعرض أيضًا RMSE والانحياز
-والانحراف المعياري ونسب النوافذ ضمن 5 و10 و15 mmHg. لا تحول MAE إلى
-نسبة دقة اصطناعية.
+## Oxygen
 
-## 4. الأكسجين
-
-SpO₂ قراءة جاهزة من حساس التأكسج الضوئي (وليس موجة PPG أحادية اللون).
-البرمجية تفحص صلاحية وقِدم القراءة وتصدر أوضاعًا استرشادية. لا توجد
-مجموعة اختبار لقياس دقة حساس الأكسجين نفسه، لذلك لا يوجد رقم حساسية
-أو دقة سريرية له. لا يرسل النظام خدمات الطوارئ تلقائيًا.
-
-## 5. القيود وملفات التقييم الأصلية
-
-كافة الأرقام الواردة في [RESULTS.md](RESULTS.md) مأخوذة من تقارير
-JSON المحلية بجوار كل إصدار. مجموعة MIT-BIH التاريخية استخدمت
-لتتبع التطوير ولا تمثل اختبارًا خارجيًا جديدًا. اختبار INCART وCalFree
-أقوى دليل للتعميم البرمجي، لكنهما لا يغنيان عن اختبار الحساسات
-الفعلية ومواضع الأقطاب والحركة والسلامة والتحقق السريري.
+SpO2 is a sensor-provided reading. Software checks validity and freshness. The project has no clinical evaluation of the oxygen sensor itself and does not automatically dispatch emergency services.

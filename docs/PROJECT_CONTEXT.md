@@ -1,73 +1,22 @@
-# دليل فهم المشروع وكتابة البحث
+# Project guide
 
-هذا الملف هو نقطة البداية لأعضاء الفريق وأي مساعد ذكاء اصطناعي يعمل على
-صياغة الفصول. اقرأ معه المعمارية والمنهجية والنتائج والمراجع؛ اعتمد تقارير
-JSON الفعلية عند تعارض رواية تاريخية مع نتيجة حديثة.
+CardioSignal AI is research software for synchronized two-channel ECG, PPG and an independent sensor-provided SpO2 reading. The host receives samples, detects beats without expert-provided peak locations, screens rhythm patterns and estimates blood pressure experimentally.
 
-## فكرة المشروع وأهدافه
+The software is not a clinically validated diagnostic device. It does not diagnose myocardial infarction or predict a future heart attack. Beat-level flags are research indicators.
 
-الهدف تطوير برمجية بحثية لنظام مراقبة قلبي قابل للارتداء ذي قناتي ECG
-متزامنتين، وإشارة PPG، وقراءة تشبع أكسجين مستقلة. تتلقى البرمجية عينات
-من المتحكم على حاسوب مستضيف، تكشف النبضات دون مواضع يحددها طبيب لحظة
-التشغيل، تصنف كل نبضة ثنائيًا، تعطي قرارات أولية ونهائية، وتقدّر الضغط
-الانقباضي والانبساطي وتعرض حالة الأكسجين.
+## Development history
 
-المشروع ليس جهازًا تشخيصيًا معتمدًا. لا يصنف احتشاء عضلة القلب، ولا يقدر
-احتمال حدوث نوبة قلبية، ولا يتخذ بدل الطبيب قرارًا علاجيًا. كشف اضطراب
-النبض هنا يعمل على مستوى النبضة لا تشخيص المريض.
+1. The original team software provided pressure and heart-rate processing.
+2. A historical Fusion and TCN ensemble was evaluated for comparison. Its weights were not transferred to the final classifiers.
+3. V2 introduced a project-trained LightGBM ECG classifier, two-channel features and an adapted Cardia detector. The strict accuracy was 97.95% on five selected historical records.
+4. V3 tested detector selection, symmetric features and additional beat-type heads. It achieved 96.03% strict accuracy on 75 INCART records, with a sensitivity tradeoff.
+5. BP V4 combined tree models and a small waveform network, with optional reference-based calibration. It did not alter the ECG weights.
+6. V5.5 adds PVC and AF screening, rate summaries and signal-quality abstention. See the current evaluation folder for endpoint-specific results.
 
-## تطور المشروع
+## Contributions and limitations
 
-1. بدأ العمل من فكرة وسوفتوير الفريق الأصلي لقياس ضغط الدم والنبض.
-2. جُربت معمارية المزج الخارجي: كشف Cardia Pan-Tompkins ثم متوسط احتمالي
-   Fusion وTCN المدربين من Mazder1. بقيت للمقارنة، ولم تنتقل أوزانهما إلى
-   المصنفات النهائية.
-3. V2: مصنف LightGBM خاص بالمشروع مع تدريب من الصفر وخصائص قناتين وكاشف
-   Cardia مكيّف؛ دقة 97.95% على خمس تسجيلات تاريخية. أضيف مسار LightGBM
-   أولي أسرع من التأكيد، ثم دعم استقبال البيانات الآني والأكسجين.
-4. V3: جرى اختبار عدة استراتيجيات كشف ودمج واختيار XQRS مع جودة الإشارة.
-   دُرّب مصنفان ثنائيان ورأس لتصنيف أنواع النبضات على MIT-BIH وSVDB.
-   أُضيفت خصائص متناظرة للقناتين وتصحيح التعامل مع العلامات والمصالحة
-   بين القرارات الأولية والنهائية. بلغ 96.03% على كامل INCART المستقلة.
-5. V4 للضغط: تحسين خصائص ECG/PPG ومدخل موجي، مزج HistGradientBoosting
-   وLightGBM وCNN صغيرة، ومعايرة شخصية اختيارية تم تعلمها من أزواج
-   نوافذ نفس الشخص. لا يغيّر هذا النموذج أوزان ECG.
+The project contributes feature engineering, model selection and training, streaming interfaces, evaluation and pressure calibration. LightGBM, XQRS, Pan-Tompkins, CNNs and public datasets are third-party methods or resources.
 
-## إدارة النسخ: مهم جدًا
+For writing and review, consult ARCHITECTURE.md, METHODOLOGY.md, HARDWARE_INTEGRATION.md, RESULTS.md, RELATED_WORK.md and REFERENCES.md. Use the actual JSON reports when historical descriptions disagree with a newer result.
 
-| النسخة | الاستخدام | المقياس المميز |
-|---|---|---|
-| V2 ECG + BP V2 | المسار الافتراضي المحفوظ | ECG 97.95% على خمس تسجيلات تاريخية بدون تدفق؛ 81.08% على INCART |
-| V2 ECG + BP V4 | مرشح دمج ضغط محسن | نفس قرارات ECG V2، ضغط CalFree MAE 13.12/8.47 |
-| V3 ECG + BP V4 | مرشح تجريبي صريح، ليس الإصدار الافتراضي | ECG 97.96% تاريخيًا و96.03% على INCART |
-
-لم يُعتمد V3 تلقائيًا لأن حساسية غير الطبيعي الخارجية انخفضت من 93.12%
-إلى 91.06%، أي 2.06 نقطة مقابل حد مسموح محدد مسبقًا قدره نقطتان. V4
-توصية بحثية وليس جهاز قياس ضغط معتمدًا.
-
-## نطاق المساهمة
-
-يمكن نسب تصميم خصائص ECG/PPG، اختيار الدمج، التدريب المحلي، معايرة الضغط،
-واجهات التدفق، التحقق المنفصل والمقارنة التجريبية إلى عمل المشروع. لا
-ننسب اختراع LightGBM أو XQRS أو Pan-Tompkins أو CNN أو قواعد البيانات إلى
-الفريق. أُخذت بعض الأدوات مفتوحة المصدر مع الاحتفاظ بالحقوق والمصادر.
-
-## توجيه كتابة الفصول
-
-- الفصل الأول: المشكلة، الأهداف، نطاق النظام، القيود؛ لا تخترع نسبة انتشار
-  مرض أو سعر الأجهزة دون مرجع.
-- الفصل الثاني: [RELATED_WORK.md](RELATED_WORK.md)، [REFERENCES.md](REFERENCES.md)
-  والإطار النظري ECG/PPG/SpO₂ ومعالجة الإشارات وLightGBM وتقدير ضغط الدم.
-- الفصل الثالث: [ARCHITECTURE.md](ARCHITECTURE.md)، [METHODOLOGY.md](METHODOLOGY.md)
-  و[HARDWARE_INTEGRATION.md](HARDWARE_INTEGRATION.md). افصل تدريب النموذج
-  عن تشغيله؛ لا تخلط بين V2 وV3 أو الهاردوير المتصور والمختبر.
-- الفصل الرابع: [RESULTS.md](RESULTS.md) وتقارير JSON الخام. اذكر قاعدة
-  البيانات، المقام، نطاق الاختبار والعتبة، لا تعرض فقط أعلى دقة.
-- الفصل الخامس: القيود والتحسينات؛ الحساسات الفعلية، تثبيت المواضع
-  والمزامنة، الدقة في الحركة، التحقق السريري، ونموذج الضغط.
-
-لا توجد في هذه الحزمة مواصفات مؤكدة لشريحة المتحكم الفعلي أو مواضع
-الأقطاب أو الدارة أو التصميم الميكانيكي أو البطارية؛ أضفها فقط من ملفات
-زملاء الهاردوير ونتائج اختبارهم. ولا توجد بيانات سريرية من المتطوعين على
-جهاز الفريق. تضم الحزمة التقارير السابقة لتتبع التطور؛ هي تاريخية وليست
-كلها مقاييس للإصدار الأخير.
+The hardware circuit, electrode positions, battery and controller have not been verified by this software package. Device performance and clinical validation remain open.

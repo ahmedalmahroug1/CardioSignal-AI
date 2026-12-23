@@ -1,10 +1,8 @@
-# المراجع العلمية والتقنية
+# Scientific and technical references
 
-روابط أصلية للتحقق والاستشهاد؛ رُتبت بحسب الموضوع. عند الكتابة
-الأكاديمية افتح الورقة الأصلية وتحقق من المؤلفين والعام والبروتوكول
-قبل الاستشهاد، ولا تستشهد بهذا الملف وحده بدل المرجع.
+Original sources are grouped by topic. Check the original paper, authors, year and protocol before citing.
 
-## بيانات ECG والطرق
+## ECG data and methods
 
 - Moody GB, Mark RG. MIT-BIH Arrhythmia Database, PhysioNet.
   DOI: [10.13026/C2F305](https://doi.org/10.13026/C2F305).
@@ -20,14 +18,14 @@
 - [WFDB processing / XQRS](https://wfdb.readthedocs.io/en/latest/processing.html).
 - Ke et al. (2017). [LightGBM: A Highly Efficient Gradient Boosting Decision Tree](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html).
 
-## ECG: أعمال المقارنة
+## ECG comparison studies
 
 - Llamedo M, Khawaja A, Martínez JP (2012). Cross-database evaluation of a multilead heartbeat classifier. IEEE Transactions on Information Technology in Biomedicine. DOI: [10.1109/TITB.2012.2193408](https://doi.org/10.1109/TITB.2012.2193408).
 - Mokhtari et al. (2025). ECG heartbeat classification using progressive moving average transform, Scientific Reports. DOI: [10.1038/s41598-025-88119-9](https://doi.org/10.1038/s41598-025-88119-9).
 - [Automatic QRS complex detection using two-level convolutional neural network (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5789562/).
 - [Robust R-peak detection in noisy ECG using deep residual U-Net for enhanced cardiac rhythm analysis (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12499854/).
 
-## الضغط
+## Blood pressure
 
 - Kachuee et al. (2015). Cuff-Less Blood Pressure Estimation, UCI.
   DOI: [10.24432/C5B602](https://doi.org/10.24432/C5B602).
@@ -42,7 +40,7 @@
 - [Pulse Transit Time PPG Dataset](https://physionet.org/content/pulse-transit-time-ppg/1.1.0/).
 - [ESH recommendations for validation of cuffless blood pressure devices (2023)](https://pubmed.ncbi.nlm.nih.gov/37303198/).
 
-## أجهزة المراقبة والأكسجين
+## Monitoring devices and oxygen
 
 - [BioWatch (2014), ECG/PPG and BP signal acquisition](https://bpb-us-e1.wpmucdn.com/sites.mit.edu/dist/3/246/files/2024/01/Simi_EMBC14-7c0bbd45a48d373a.pdf).
 - [ESP32-S3 multimodal wearable, Sensors (2026)](https://www.mdpi.com/1424-8220/26/19/6047).
@@ -50,9 +48,9 @@
 - [FDA pulse oximeter limitations](https://www.fda.gov/medical-devices/products-and-medical-procedures/pulse-oximeters).
 - [NHS home oximetry guidance](https://www.england.nhs.uk/coronavirus/documents/covid-19-standard-operating-procedure-covid-oximetry-home/).
 
-## المصادر البرمجية والتراخيص
+## Software sources and licenses
 
-- [Cardia](https://github.com/abid3a/cardia)، Abid Azad، MIT.
-- [Mazder1 ECG](https://github.com/mazder1/ECG)، Miłosz Figura، MIT.
-- [WFDB Python](https://github.com/MIT-LCP/wfdb-python)، MIT.
+- [Cardia](https://github.com/abid3a/cardia), Abid Azad, MIT.
+- [Mazder1 ECG](https://github.com/mazder1/ECG), Miłosz Figura, MIT.
+- [WFDB Python](https://github.com/MIT-LCP/wfdb-python), MIT.
 - [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

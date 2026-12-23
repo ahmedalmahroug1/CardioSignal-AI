@@ -1,94 +1,50 @@
-# معمارية السوفتوير
+# Software architecture
 
-المعمارية التالية تخص الحاسوب المستضيف والواجهات المعروفة. لم يُنقل
-الاستدلال إلى المتحكم، ولم يتم التحقق من دارة الحساسات نفسها.
+This document describes the host-side software and historical interfaces. Inference has not been verified on a microcontroller or with a specific physical circuit.
 
-## تدفق النظام
+## Data flow
 
 ~~~mermaid
 flowchart TD
-    E1["ECG1"] --> S["JSONL / USB serial<br/>عينة متزامنة + عداد"]
-    E2["ECG2"] --> S
+    E1["ECG channel 1"] --> S["JSONL / USB serial"]
+    E2["ECG channel 2"] --> S
     P["PPG"] --> S
-    S --> B["مخزن متحرك 60 ثانية<br/>التحقق من العينات"]
-    B --> R["ECG: ترشيح + كشف R<br/>V2: Cardia / V3: XQRS"]
-    R --> Q["دمج القناتين + خصائص RR والشكل"]
-    Q --> RF["LightGBM أولي<br/>تحديث كل ثانية"]
-    Q --> CF["LightGBM نهائي<br/>تحديث كل 4 ثوان"]
-    CF --> ST["V3: نوع النبضة عند عدم الطبيعية"]
-    RF --> REC["أحداث أولية/نهائية<br/>V3: مصالحة بمعرّف النبضة"]
-    CF --> REC
-    ST --> REC
-    B --> W["آخر 8 ثوان ECG + PPG<br/>قناة ECG صالحة"]
-    W --> F["خصائص PAT/HRV/PPG"]
-    W --> CNN["V4: CNN موجية متبقية"]
-    F --> REG["V4: HistGradientBoosting + LightGBM"]
-    REG --> MB["75% أشجار + 25% CNN<br/>وضع دون معايرة"]
-    CNN --> MB
-    F --> CAL["V4: تقدير بالأزواج + إزاحة<br/>وضع المعايرة الاختياري"]
-    REF["1 إلى 5 قراءات مرجعية<br/>مع موجات من نفس الشخص"] --> CAL
-    MB --> BP["SBP / DBP كل 4 ثوان"]
-    CAL --> BP
-    O["SpO2 من حساس التأكسج<br/>قراءة + صلاحية + توقيت"] --> OA["تحقق وتنبيه استرشادي"]
-    REC --> OUT["أحداث JSONL"]
-    BP --> OUT
-    OA --> OUT
+    S --> B["Rolling buffer and sample validation"]
+    B --> R["ECG filtering and R-peak detection"]
+    R --> Q["RR and morphology features"]
+    Q --> RF["Preliminary classifier"]
+    Q --> CF["Confirmed classifier"]
+    RF --> O["Research JSONL events"]
+    CF --> O
+    B --> F["Eight-second ECG / PPG window"]
+    F --> REG["BP feature trees and waveform CNN"]
+    REG --> BP["SBP / DBP estimates"]
+    BP --> O
+    SP["Sensor SpO2 reading"] --> OA["Validity and advisory"]
+    OA --> O
 ~~~
 
-## تفاصيل ECG
+## ECG
 
-### V2 المختار
+V2 resamples 125 Hz inputs to 360 Hz for processing. Resampling does not increase the sensor's physical sampling rate. Morphology filtering uses 0.5-45 Hz and detection uses 5-15 Hz. The adapted Cardia Pan-Tompkins detector matches and refines peaks across channels. LightGBM uses RR and morphology features with local templates built from detected beats. The preliminary path updates each second with up to 30 seconds of context and approximately 0.7 seconds of post-peak signal. Confirmation updates every four seconds using a 60-second buffer and nine preceding and following beats. Preliminary output does not change confirmation.
 
-- التحويل من 125 Hz إلى معدل معالجة 360 Hz؛ ترشيح الشكل 0.5–45 Hz
-  ونطاق كشف 5–15 Hz. معدل 360 Hz بعد إعادة أخذ العينات ليس معدلًا
-  فعليًا أعلى للحساس.
-- Cardia Pan-Tompkins على القناتين مع مطابقة وتعديل القمم. في صيغة
-  الدمج الأساسية تُضم النبضات المتفق عليها وتضاف قمم القناة الأولى.
-- خصائص فترات RR وشكل الموجة في القناتين، وقوالب محلية من النبضات
-  المكتشفة آليًا. LightGBM ثنائي بعتبة 0.15 للتأكيد (المحفوظة بالأثر).
-- مسار Rapid مستقل: خصائص السبق الزمني وشكل النبضة، انتظار موجة نحو
-  0.7 ثانية، تحديث كل ثانية، نافذة قصوى 30 ثانية. لا يغير نتيجة التأكيد.
-- التأكيد: كل 4 ثوان، مخزن 60 ثانية، 9 نبضات سابقة و9 لاحقة. النتيجة
-  الأولية ليست نهائية ولا تشغل تنبيهًا طبيًا.
+V3 uses XQRS on each channel, QRS quality and RR plausibility to resolve disagreements. Symmetric features reduce sensitivity to channel order. It has separate preliminary and confirmation classifiers, a beat-type head and beat-ID reconciliation. Cardia code remains for comparison; its CNN is not used.
 
-### V3 المرشح
+V5.5 uses automatic peak detection, PVC screening, RR-based AF-pattern screening and rate summaries. Unusable signal windows are marked unable to assess. Candidate runs are research review indicators and do not diagnose ventricular tachycardia.
 
-- XQRS لكل قناة مع تعديل القمة على الموجة نفسها وتقييم جودة QRS
-  ومعقولية RR دون الرجوع لعلامات الأطباء وقت التشغيل. تجمع القمم
-  المتفقة، وعند الاختلاف ترجح القناة الأعلى جودة. اختير
-  xqrs_quality من 7 كواشف مرشحة على التحقق. نُبقي كود Cardia للمرشحات
-  والمقارنة، وليس نموذج Cardia CNN.
-- خصائص RR والتشكل متناظرة: تُرتب الأزواج المتناظرة بحسب الحدين
-  الأدنى والأعلى. لا يختلف المصنف نتيجة مجرد تبديل القناتين.
-- مخرجان ثنائيان LightGBM، واحد سريع وواحد مؤكد بعتبة 0.10؛ رأس
-  LightGBM مستقل للنوع عند النبضة المصنفة غير طبيعية. مجموعات البحث:
-  N-family، فوق بطينية S، بطينية V، اندماج F، نبضات مزروع الناظمة.
-- أحداث أولية ذات معرف، وإشعار مؤكد أو معدّل أو منتهي عند المصالحة.
-  التأكيد يستعمل السياق المستقبلي المتاح فقط بعد وصوله.
+## Blood pressure
 
-## تفاصيل ضغط الدم
+V2 uses PAT, RR, HRV and PPG features with trained tree regressors. V3 adds pulse morphology and amplitude normalization. V4 adds pulse timing, width, rise, fall, area and derivative features. Its waveform branch processes PPG, its derivative and selected ECG through convolutional residual blocks and pooling, then combines the representation with an MLP feature branch.
 
-V2 يطبق خصائص PAT وRR وHRV ومشتقات PPG على قناة ECG صالحة، ويختار
-الانحدار من نماذج أشجار مدربة. V3 يزيد خصائص النبضة وتطبيع السعة.
-V4 يبني خصائص توقيت وصول النبضة PAT، عرضها، صعودها وهبوطها، مساحتها،
-مشتقاتها وتردداتها. فرع شكل الموجة يأخذ PPG ومشتقتها وECG المختارة،
-ويمر عبر Conv1d وأربع كتل متبقية 1D ثم تجميع المتوسط والحد الأقصى؛
-يلتحم مع MLP للخصائص وينتج SBP وDBP. المزج المختار على التحقق:
-75% من مزيج الأشجار و25% من الشبكة العصبية في **الوضع غير المعاير**.
-المعايرة تستخدم نموذجًا مقترنًا مستقلًا مع إزاحة وليست CNN + مرجع.
-اختير وزن صفر للمرشح الإضافي Delta؛ فلا يغير النموذج النهائي.
+The selected uncalibrated V4 blend uses 75% trees and 25% neural network. Optional calibration uses paired reference estimates and an offset; the additional Delta candidate had zero selected weight. The second ECG channel is a fallback for pressure when the first is invalid. Pressure uses eight-second windows updated every four seconds and returns mmHg estimates.
 
-ECG الثاني في الضغط بديل عند عدم صلاحية الأول، وليس دمجًا فعليًا
-لقناتي ECG في نموذج الضغط. النافذة 8 ثوان عند 125 Hz؛ تحديث كل 4 ثوان.
-SBP وDBP تقديرات بوحدة mmHg وليس تصنيفًا بنسبة مئوية.
+## File locations
 
-## مسارات الملفات
-
-| الوحدة | المصدر |
-|---|---|
-| نموذج V2 وضغط V2 | ../ecg_research_runtime.py، ../rapid_ecg_runtime.py، ../bp_adapter_v2.py |
-| استقبال وتحقق وتوقيت | ../wristband_stream.py |
-| ECG V3 ومصالحته | ../experiments_v3/ecg_v3.py، ../experiments_v3/wristband_v3.py |
-| BP V4 | ../experiments_bp_v4/bp_v4_runtime.py، bp_wave_model.py، selected_v4.py |
-| الأكسجين | ../oxygen_monitor.py |
-| إصدارات الأوزان | ../models_v2/، ../experiments_v3/artifacts/، ../experiments_bp_v4/artifacts/ |
+| Component | Files |
+| --- | --- |
+| V2 ECG and BP | ecg_research_runtime.py, rapid_ecg_runtime.py, bp_adapter_v2.py |
+| Streaming | wristband_stream.py |
+| V3 ECG | experiments_v3/ecg_v3.py, experiments_v3/wristband_v3.py |
+| V4 BP | experiments_bp_v4/bp_v4_runtime.py, bp_wave_model.py, selected_v4.py |
+| Oxygen | oxygen_monitor.py |
+| Current host | ECG-Software-V55.zip |

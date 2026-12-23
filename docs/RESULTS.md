@@ -1,45 +1,37 @@
-# النتائج البرمجية الفعلية — ليست نتائج سريرية
+# Historical software results
 
-## ECG: الدقة الصارمة الثنائية
+These are research benchmarks. Current V5.5 results are in ../evaluation/v5.5/README.md.
 
-| الاختبار | V2 | V3 |
-|---|---:|---:|
-| MIT-BIH 5 سجلات، غير متدفق (11,167 مرجعًا) | 97.95% | 97.96% |
-| MIT-BIH 7 سجلات، غير متدفق | 94.08% | 95.81% |
-| MIT-BIH 5، تأكيد متدفق | 96.67% | 96.90% |
-| MIT-BIH 5، أولي متدفق | 97.13% | 97.67% |
-| MIT-BIH 7، تأكيد متدفق | 89.17% | 94.83% |
-| MIT-BIH 7، أولي متدفق | 90.61% | 95.56% |
-| INCART، 75 سجلًا، غير متدفق | 81.08% | 96.03% |
-| INCART، 4 عينات مرضى × 300 ثانية، تأكيد متدفق | 90.91% | 91.87% |
-| INCART، العينة نفسها، أولي متدفق | 90.48% | 93.17% |
-| NSTDB إجهاد الضوضاء كاملًا | 61.24% | 76.78% |
-| MIT-BIH 5، القناتان معكوستا الترتيب | 92.73% | 97.96% |
+## ECG strict binary accuracy
 
-المصادر: [التقييم V3](../experiments_v3/artifacts/ecg_evaluation_v3.json)،
-[البث V3](../experiments_v3/artifacts/streaming_evaluation_v3.json)،
-[عينة البث INCART](../experiments_v3/artifacts/incart_stream_sample_v3.json)،
-[البث V2](../models_v2/ecg_improvement/dual_stream_evaluation.json).
+| Test | V2 | V3 |
+| --- | ---: | ---: |
+| MIT-BIH five records, offline | 97.95% | 97.96% |
+| MIT-BIH seven records, offline | 94.08% | 95.81% |
+| MIT-BIH five, streaming confirmation | 96.67% | 96.90% |
+| MIT-BIH five, preliminary | 97.13% | 97.67% |
+| MIT-BIH seven, streaming confirmation | 89.17% | 94.83% |
+| MIT-BIH seven, preliminary | 90.61% | 95.56% |
+| INCART 75 records, offline | 81.08% | 96.03% |
+| INCART four 300-second samples, confirmed | 90.91% | 91.87% |
+| Same INCART sample, preliminary | 90.48% | 93.17% |
+| NSTDB full noise stress | 61.24% | 76.78% |
+| MIT-BIH five, channels swapped | 92.73% | 97.96% |
 
-### INCART المستقلة (175,380 نبضة مرجعية معروفة النوع)
+The five-record subset contains 11,167 reference beats. The INCART evaluation contains 175,380 known reference beats.
 
-| المقياس | V2 | V3 |
-|---|---:|---:|
-| حساسية غير الطبيعي | 93.12% | 91.06% |
-| صحة الإيجابيات غير الطبيعية PPV | 52.30% | 80.48% |
-| Macro F1 الصارم | 79.95% | 91.89% |
-| حساسية اكتشاف مواقع QRS | 91.73% | 99.02% |
-| صحة مواقع QRS المكتشفة | 90.24% | 99.79% |
+| INCART metric | V2 | V3 |
+| --- | ---: | ---: |
+| Abnormal sensitivity | 93.12% | 91.06% |
+| Abnormal PPV | 52.30% | 80.48% |
+| Strict macro F1 | 79.95% | 91.89% |
+| QRS sensitivity | 91.73% | 99.02% |
+| QRS PPV | 90.24% | 99.79% |
 
-V3 في تصنيف الأنواع للنبضات المتطابقة: حساسية N 97.04%، S 90.28%،
-V 96.89%، F 8.96%. صحة تعيين S 32.78% وV 93.41%. لا توجد نبضات
-ناظمة في INCART. النبضات الاندماجية ضعيفة بشدة، ولا يجوز تسويق هذه
-الأرقام كتشخيص أنواع أمراض القلب. المصدر مصفوفة الالتباس في تقرير V3.
+V3 matched-beat type sensitivity was 97.04% for N, 90.28% for S, 96.89% for V and 8.96% for F. S and V PPV were 32.78% and 93.41%. INCART had no paced beats.
 
-### مقاومة الضوضاء NSTDB
-
-| SNR بالديسيبل | V2 | V3 |
-|---:|---:|---:|
+| NSTDB SNR dB | V2 | V3 |
+| ---: | ---: | ---: |
 | 24 | 94.11% | 99.67% |
 | 18 | 90.59% | 98.82% |
 | 12 | 66.72% | 96.07% |
@@ -47,64 +39,41 @@ V 96.89%، F 8.96%. صحة تعيين S 32.78% وV 93.41%. لا توجد نبض�
 | 0 | 46.50% | 57.08% |
 | -6 | 39.34% | 43.60% |
 
-رغم التحسن، الضوضاء القوية ما زالت فجوة. التأخير الوسيط للقرار
-الأولي V3 نحو 1.19 ثانية (المئين 95 حوالي 1.64 ثانية)، النهائي
-نحو 12.04 ثانية على الاختبار التاريخي. زمن معالجة دفعة على الحاسوب
-المئين 95 نحو 0.428 ثانية ببيئة التقييم؛ ليس زمن متحكم.
+V3 passed eight of nine acceptance checks. INCART abnormal sensitivity dropped 2.06 percentage points, exceeding the allowed two-point decrease. V2 remained the historical default. V3 preliminary latency was about 1.19 seconds median and 1.64 seconds at the 95th percentile; confirmation was about 12.04 seconds. Host processing p95 was approximately 0.428 seconds.
 
-### الاختيار
+The historical Fusion and TCN baseline achieved 89.07% strict accuracy on five records. Its earlier 91.85% number used a different alert metric.
 
-[قرار الاحتفاظ](../experiments_v3/artifacts/retention_decision.json):
-نجحت ثمانية من تسعة اختبارات القبول، ولم يتحقق شرط عدم فقدان
-أكثر من نقطتين من حساسية غير الطبيعي في INCART (الانخفاض 2.06).
-لهذا V2 هو الافتراضي وV3 خيار تجريبي. النموذج الأولي لا يستبدل
-التأكيد، والنتيجة 97.95% تخص الاختبار التاريخي الخماسي غير المتدفق.
-خط أساس Fusion+TCN التاريخي على السجلات الخمسة حقق 89.07% بالدقة
-الصارمة بعد تصحيح المقياس؛ 91.85% كان مقياس الإنذارات السابق.
+## BP mean absolute error in mmHg
 
-## BP: متوسط الخطأ المطلق بالـ mmHg
-
-| النموذج دون مرجع، VitalDB CalFree | SBP | DBP |
-|---|---:|---:|
+| CalFree uncalibrated | SBP | DBP |
+| --- | ---: | ---: |
 | V2 | 17.12 | 9.33 |
 | V3 | 13.78 | 8.75 |
-| V4 المختار | 13.12 | 8.47 |
+| V4 selected | 13.12 | 8.47 |
 
-144 شخصًا؛ 1,365 نافذة مشتركة من 1,440 مختارة. لا اختلال في ترتيب
-SBP/DBP في المخرجات المقبولة. ضمن 10 mmHg في V4 بلا مرجع:
-45.64% للانقباضي و65.79% للانبساطي؛ يوضح ذلك لماذا لا يكفي
-المتوسط لضمان أي قراءة لشخص بعينه.
+The study used 144 people and 1,365 common usable windows out of 1,440 selected. V4 was within 10 mmHg for 45.64% of SBP and 65.79% of DBP estimates.
 
-| معايرة محاكاة بمرجع واحد على 1,221 نافذة | SBP | DBP |
-|---|---:|---:|
-| V3 بإزاحة تقليدية | 13.80 | 7.90 |
-| V4 دون مرجع على النوافذ ذاتها | 13.08 | 8.48 |
-| V4 بمرجع واحد | 10.49 | 6.32 |
+| One simulated reference, 1,221 windows | SBP | DBP |
+| --- | ---: | ---: |
+| V3 offset | 13.80 | 7.90 |
+| V4 uncalibrated, same windows | 13.08 | 8.48 |
+| V4 calibrated | 10.49 | 6.32 |
 
-| عدد المراجع المحاكية على نفس 645 نافذة | SBP | DBP |
-|---|---:|---:|
+| References, 645 common windows | SBP | DBP |
+| --- | ---: | ---: |
 | 1 | 10.56 | 6.23 |
 | 3 | 9.82 | 5.48 |
 | 5 | 9.43 | 5.31 |
 
-المصدر: [تقييم BP V4 الكامل](../experiments_bp_v4/artifacts/evaluation_v4.json).
-المعايرة استخدمت أهداف ضغط منشورة وليست قراءات كفة من الجهاز.
+| Other evaluation | V2 SBP/DBP | V3 SBP/DBP | V4 SBP/DBP |
+| --- | --- | --- | --- |
+| Historical AAMI, 116 people / 635 windows | 25.67 / 16.77 | 23.92 / 14.68 | 21.32 / 13.80 |
+| AAMI, one reference / 519 windows | — | 15.78 / 10.05 | 13.18 / 7.76 |
+| PTT-PPG, 32 clips / 22 volunteers | 20.56 / 10.68 | 14.97 / 15.43 | 18.68 / 7.27 |
+| PTT-PPG calibrated, 13 people | — | 8.59 / 5.47 | 11.87 / 4.72 |
 
-### نتائج سابقة واختبار انتقال
+PTT-PPG uses cuff readings at activity endpoints. Transfer results are mixed. AAMI is a dataset name, not device certification. Calibration references were simulated from published targets.
 
-| وضع الاختبار | V2 | V3 | V4 |
-|---|---:|---:|---:|
-| PulseDB AAMI تاريخي، 116 شخصًا / 635 نافذة | 25.67 / 16.77 | 23.92 / 14.68 | 21.32 / 13.80 |
-| AAMI مرجع واحد، 519 نافذة | — | 15.78 / 10.05 | 13.18 / 7.76 |
-| PTT-PPG خارجي، 32 مقطعًا صالحًا من 22 متطوعًا | 20.56 / 10.68 | 14.97 / 15.43 | 18.68 / 7.27 |
-| PTT-PPG معاير، 13 شخصًا | — | 8.59 / 5.47 | 11.87 / 4.72 |
+## Sources and limits
 
-كل زوج SBP/DBP. اختبار PTT-PPG قراءة الكفة عند طرف النشاط لا لكل
-نبضة؛ نتيجة انتقال صغيرة ومختلطة، خاصة للانقباضي، فلا ندعي تفوقًا
-شاملًا. AAMI اسم لمجموعة البيانات وليس إثبات مطابقة معيار جهاز.
-
-## الأكسجين والوظائف الطبية
-
-نجحت اختبارات استقبال القراءة وتطبيق الحالات الاسترشادية، ولم تختبر
-دقة القياس من حساس الفريق. لم يُدرّب النظام لتشخيص النوبة القلبية.
-تحقق برمجي للتدفق فقط؛ لا نتائج على مستخدمين يتصلون بالجهاز الفعلي.
+See the V3 ECG evaluation and streaming artifacts, models_v2/ecg_improvement reports and experiments_bp_v4/artifacts/evaluation_v4.json. Oxygen tests verify software handling only. No physical-device clinical performance is established.

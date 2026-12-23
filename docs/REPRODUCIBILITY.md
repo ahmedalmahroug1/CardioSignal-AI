@@ -1,4 +1,4 @@
-# Reproducibility / إعادة التجارب
+# Reproducibility
 
 The shipped trained artifacts and aggregate reports let collaborators run
 inference without downloading any physiological dataset or retraining.
