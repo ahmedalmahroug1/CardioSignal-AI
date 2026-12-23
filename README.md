@@ -4,6 +4,16 @@
 
 > Research use only. Outputs are screening indicators and estimates. Clinical validation is required before medical use.
 
+## V5.5 results
+
+![Pooled evaluation metrics](evaluation/v5.5/V55-Evaluation.png)
+
+PVC sensitivity was 92.28% with 95.24% F1 in pooled EVAL. AF sensitivity was 85.56% with 83.65% F1. EVAL includes historical and reused external datasets.
+
+![Held-out AFDB confusion matrix](evaluation/v5.5/V55-AFDB-Confusion.png)
+
+The eight held-out AFDB records were excluded from AF training by record ID. Record separation does not establish patient independence across databases or rule out overfitting. See the [evaluation report, split lists and limitations](evaluation/v5.5/README.md).
+
 ## Start with V5.5
 
 [Download the V5.5 software package](ECG-Software-V55.zip) · [Setup guide](ECG-Software-V55.md)
