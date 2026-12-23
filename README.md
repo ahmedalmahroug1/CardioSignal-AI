@@ -1,4 +1,45 @@
-# Smart Wristband AI
+# CardioSignal AI
+
+**AI research software for cardiac signal analysis.** Analyze ECG streams for rhythm patterns and screening indicators, with experimental blood-pressure estimation from ECG and PPG and advisory handling of sensor-provided SpO₂.
+
+> Research use only. Outputs are screening indicators and estimates. Clinical validation is required before medical use.
+
+## Start with V5.5
+
+[Download the V5.5 software package](ECG-Software-V55.zip) · [Setup guide](ECG-Software-V55.md)
+
+Extract the ZIP, run `Setup.cmd` with 64-bit Python 3.12 installed, then run `Start.cmd`. Begin with the simulated test.
+
+## Model capabilities
+
+| Input | Research output |
+| --- | --- |
+| Two ECG channels | Heart rate, AF-pattern screening, PVC indicators and unspecified beat flags |
+| ECG and PPG | Experimental systolic and diastolic pressure estimates |
+| Sensor SpO₂ reading | Oxygen advisory based on the supplied reading and signal validity |
+
+The software does not predict heart attacks or establish a clinical diagnosis. BP requires PPG and SpO₂ requires a valid sensor reading.
+
+## Repository guide
+
+| Resource | Purpose |
+| --- | --- |
+| [V5.5 software](ECG-Software-V55.zip) | Current host software, model assets and tests |
+| [V5.5 setup](ECG-Software-V55.md) | Installation and execution |
+| [Earlier documentation](docs/PROJECT_CONTEXT.md) | Project context and previous development |
+| [Earlier results](docs/RESULTS.md) | Historical evaluation and limitations |
+| [License](LICENSE) | Software license |
+
+Earlier implementations remain in the repository root and the `experiments_v3` and `experiments_bp_v4` directories. Model and third-party notices are provided with the relevant files.
+
+## تطوير وتحليل الإشارات القلبية
+
+برنامج بحثي لتحليل ECG ورصد أنماط النبض، مع تقدير تجريبي لضغط الدم وقراءة إرشادية للأكسجين من الحساس. النتائج غير معتمدة للتشخيص الطبي.
+
+<details>
+<summary>Previous README and version details</summary>
+
+## Smart Wristband AI — previous documentation
 
 Research prototype for synchronized two-lead ECG, PPG-based blood-pressure
 estimation and independent SpO₂ advisory processing in real time on a host
@@ -95,3 +136,6 @@ separate terms. See [LICENSE](LICENSE) and the notices above. The software is
 for engineering research and education. Pressure outputs are research
 estimates; pressure alarms and automatic emergency dispatch are disabled.
 Do not use this prototype to make decisions about an individual's treatment.
+
+
+</details>
